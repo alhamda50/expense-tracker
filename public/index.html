@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Personal Expense Tracker — Track, filter, and analyze your spending with a beautiful, modern interface.">
+    <title>Expense Tracker</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- ─── App Shell ──────────────────────────────────────── -->
+    <div id="app" class="app">
+        <!-- ─── Header ─────────────────────────────────────── -->
+        <header class="header" id="header">
+            <div class="header__content">
+                <div class="header__brand">
+                    <div class="header__logo" aria-hidden="true">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <rect width="32" height="32" rx="8" fill="url(#logo-gradient)"/>
+                            <path d="M10 16h12M16 10v12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+                            <defs>
+                                <linearGradient id="logo-gradient" x1="0" y1="0" x2="32" y2="32">
+                                    <stop stop-color="hsl(250, 90%, 65%)"/>
+                                    <stop offset="1" stop-color="hsl(190, 85%, 55%)"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="header__title">Expense Tracker</h1>
+                        <p class="header__subtitle">Personal Expense Tracker</p>
+                    </div>
+                </div>
+                <div class="header__date" id="headerDate"></div>
+            </div>
+        </header>
+
+        <!-- ─── Main Content ───────────────────────────────── -->
+        <main class="main" id="main">
+            <!-- Top Section: Summary + Form -->
+            <section class="top-section" id="topSection">
+                <!-- Monthly Summary Card -->
+                <div class="card summary-card" id="summaryCard">
+                    <div class="card__header">
+                        <h2 class="card__title">
+                            <span class="card__icon">📊</span>
+                            Monthly Summary
+                        </h2>
+                        <div class="summary-nav">
+                            <input type="month" id="summaryMonthPicker" class="filter-input" aria-label="Select Summary Month">
+                        </div>
+                    </div>
+                    <div class="card__body" id="summaryBody">
+                        <!-- Filled by MonthlySummary.js -->
+                        <div class="summary-skeleton">
+                            <div class="skeleton skeleton--lg"></div>
+                            <div class="skeleton skeleton--md"></div>
+                            <div class="skeleton skeleton--md"></div>
+                            <div class="skeleton skeleton--sm"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Expense Form -->
+                <div class="card form-card" id="formCard">
+                    <div class="card__header">
+                        <h2 class="card__title" id="formTitle">
+                            <span class="card__icon">➕</span>
+                            Add Expense
+                        </h2>
+                    </div>
+                    <div class="card__body">
+                        <form id="expenseForm" class="expense-form" novalidate>
+                            <input type="hidden" id="expenseId" name="id" value="">
+
+                            <div class="form-group" id="group-title">
+                                <label for="title" class="form-label">Title <span class="required">*</span></label>
+                                <input type="text" id="title" name="title" class="form-input"
+                                       placeholder="e.g., Morning Coffee" maxlength="100"
+                                       autocomplete="off" required>
+                                <span class="form-error" id="error-title"></span>
+                                <span class="form-counter"><span id="titleCount">0</span>/100</span>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group" id="group-amount">
+                                    <label for="amount" class="form-label">Amount (₹) <span class="required">*</span></label>
+                                    <input type="number" id="amount" name="amount" class="form-input"
+                                           placeholder="0.00" min="0.01" step="0.01"
+                                           autocomplete="off" required>
+                                    <span class="form-error" id="error-amount"></span>
+                                </div>
+
+                                <div class="form-group" id="group-category">
+                                    <label for="category" class="form-label">Category <span class="required">*</span></label>
+                                    <select id="category" name="category" class="form-input form-select" required>
+                                        <option value="">Select category</option>
+                                        <option value="Food">🍕 Food</option>
+                                        <option value="Transport">🚗 Transport</option>
+                                        <option value="Shopping">🛍️ Shopping</option>
+                                        <option value="Bills">📄 Bills</option>
+                                        <option value="Entertainment">🎬 Entertainment</option>
+                                        <option value="Other">📦 Other</option>
+                                    </select>
+                                    <span class="form-error" id="error-category"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group" id="group-expense_date">
+                                <label for="expense_date" class="form-label">Date <span class="required">*</span></label>
+                                <input type="date" id="expense_date" name="expense_date" class="form-input" required>
+                                <span class="form-error" id="error-expense_date"></span>
+                                <span class="form-warning" id="warning-expense_date"></span>
+                            </div>
+
+                            <div class="form-group" id="group-note">
+                                <label for="note" class="form-label">Note <span class="optional">(optional)</span></label>
+                                <textarea id="note" name="note" class="form-input form-textarea"
+                                          placeholder="Add a note..." maxlength="500" rows="2"></textarea>
+                                <span class="form-error" id="error-note"></span>
+                                <span class="form-counter"><span id="noteCount">0</span>/500</span>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn--primary btn--full" id="submitBtn">
+                                    <span class="btn__text">Add Expense</span>
+                                    <span class="btn__spinner" aria-hidden="true"></span>
+                                </button>
+                                <button type="button" class="btn btn--ghost btn--full" id="cancelEditBtn" style="display:none;">
+                                    Cancel Edit
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filter Bar -->
+            <section class="filter-section" id="filterSection">
+                <div class="card filter-card">
+                    <div class="filter-bar" id="filterBar">
+                        <div class="filter-group">
+                            <label for="filterCategory" class="filter-label">Category</label>
+                            <select id="filterCategory" class="filter-input filter-select">
+                                <option value="">All Categories</option>
+                                <option value="Food">🍕 Food</option>
+                                <option value="Transport">🚗 Transport</option>
+                                <option value="Shopping">🛍️ Shopping</option>
+                                <option value="Bills">📄 Bills</option>
+                                <option value="Entertainment">🎬 Entertainment</option>
+                                <option value="Other">📦 Other</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="filterFrom" class="filter-label">From</label>
+                            <input type="date" id="filterFrom" class="filter-input">
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="filterTo" class="filter-label">To</label>
+                            <input type="date" id="filterTo" class="filter-input">
+                            <span class="form-error filter-error" id="error-dateRange"></span>
+                        </div>
+
+                        <div class="filter-group filter-group--search">
+                            <label for="filterSearch" class="filter-label">Search</label>
+                            <div class="search-input-wrapper">
+                                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input type="text" id="filterSearch" class="filter-input filter-search"
+                                       placeholder="Search expenses..." autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="filter-group filter-group--actions">
+                            <button type="button" class="btn btn--ghost btn--sm" id="clearFiltersBtn">
+                                Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                    <div class="active-filters" id="activeFilters"></div>
+                </div>
+            </section>
+
+            <!-- Expense List -->
+            <section class="list-section" id="listSection">
+                <div class="card list-card">
+                    <div class="card__header">
+                        <h2 class="card__title">
+                            <span class="card__icon">📋</span>
+                            Expenses
+                        </h2>
+                        <span class="badge badge--neutral" id="expenseCount"></span>
+                    </div>
+                    <div class="card__body" id="expenseListBody">
+                        <!-- Filled by ExpenseList.js -->
+                        <div class="list-skeleton" id="listSkeleton">
+                            <div class="skeleton-row"><div class="skeleton skeleton--full"></div></div>
+                            <div class="skeleton-row"><div class="skeleton skeleton--full"></div></div>
+                            <div class="skeleton-row"><div class="skeleton skeleton--full"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ─── Toast Container ────────────────────────────── -->
+        <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- ─── Modal Overlay ──────────────────────────────── -->
+        <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+            <div class="modal" id="modal">
+                <div class="modal__header" id="modalHeader">
+                    <h3 class="modal__title" id="modalTitle"></h3>
+                    <button class="modal__close" id="modalClose" aria-label="Close modal">&times;</button>
+                </div>
+                <div class="modal__body" id="modalBody"></div>
+                <div class="modal__footer" id="modalFooter"></div>
+            </div>
+        </div>
+
+        <!-- ─── Loading Overlay ────────────────────────────── -->
+        <div class="loading-overlay" id="loadingOverlay" aria-hidden="true">
+            <div class="spinner spinner--lg"></div>
+        </div>
+    </div>
+
+    <!-- ─── Scripts (ES6 Modules) ──────────────────────────── -->
+    <script type="module" src="/js/app.js"></script>
+</body>
+</html>
